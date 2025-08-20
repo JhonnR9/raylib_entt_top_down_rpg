@@ -1,26 +1,65 @@
 {
     "cc.jpg": {
+        "atlas_id": 1,
         "height": 876,
         "width": 620,
         "x": 1,
         "y": 1
     },
     "enemy.png": {
-        "height": 64,
-        "width": 64,
-        "x": 623,
+        "atlas_id": 0,
+        "height": 32,
+        "width": 32,
+        "x": 1968,
+        "y": 1
+    },
+    "enemy2.png": {
+        "atlas_id": 0,
+        "height": 32,
+        "width": 32,
+        "x": 2002,
+        "y": 1
+    },
+    "ff.jpeg": {
+        "atlas_id": 0,
+        "height": 485,
+        "width": 970,
+        "x": 1,
+        "y": 1256
+    },
+    "gg.jpeg": {
+        "atlas_id": 0,
+        "height": 1253,
+        "width": 1805,
+        "x": 1,
         "y": 1
     },
     "player.png": {
+        "atlas_id": 0,
         "height": 32,
         "width": 32,
-        "x": 723,
+        "x": 1934,
         "y": 1
     },
     "sprite.png": {
+        "atlas_id": 0,
         "height": 32,
         "width": 32,
-        "x": 689,
+        "x": 1900,
+        "y": 1
+    },
+    "textures.png": {
+        "atlas_id": 0,
+        "height": 48,
+        "width": 24,
+        "x": 1874,
+        "y": 1
+    },
+    "wall.png": {
+        "atlas_id": 0,
+        "height": 64,
+        "width": 64,
+        "x": 1808,
         "y": 1
     }
 }
