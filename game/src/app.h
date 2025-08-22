@@ -19,13 +19,16 @@ namespace rpg {
         std::vector<std::unique_ptr<System>> systems;
         std::unique_ptr<entt::registry> registry;
         Camera2D *camera;
+
+        template<typename T> T* add_system();
     public:
         APP();
 
         ~APP();
 
-        void run() const;
+        void run();
     };
+
 } // rpg
 
 #endif //APP_H

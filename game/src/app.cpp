@@ -15,6 +15,7 @@
 #include "engine/systems/overlap_correction_system.h"
 #include "engine/systems/shape_render_system.h"
 #include "engine/systems/camera_system.h"
+#include "engine/systems/render_backend_system.h"
 #include "engine/systems/sprite_renderer_system.h"
 #include "scenes/my_scene.h"
 #include "systems/player_input_system.h"
@@ -29,47 +30,41 @@ namespace rpg {
 
         registry = std::make_unique<entt::registry>();
         scene = std::make_unique<MyScene>(registry.get());
+        scene->init();
 
-        auto player_input_system = std::make_unique<PlayerInputSystem>(registry.get());
-        systems.push_back(std::move(player_input_system));
+        add_system<PlayerInputSystem>();
+        add_system<MoveSystem>();
+        add_system<CollisionDetectionSystem>();
+        add_system<OverlapCorrectionSystem>();
 
-        auto move_system = std::make_unique<MoveSystem>(registry.get());
-        systems.push_back(std::move(move_system));
-
-        auto collision_detection_system = std::make_unique<CollisionDetectionSystem>(registry.get());
-        systems.push_back(std::move(collision_detection_system));
-
-        auto overlap_correction_system = std::make_unique<OverlapCorrectionSystem>(registry.get());
-        systems.push_back(std::move(overlap_correction_system));
-
-        auto camera_system = std::make_unique<CameraSystem>(registry.get());
+        const auto camera_system = add_system<CameraSystem>();
         camera = camera_system->get_camera();
-        systems.push_back(std::move(camera_system));
 
-         auto shape_render_system = std::make_unique<RenderSystem>(registry.get());
-         systems.push_back(std::move(shape_render_system));
-
-        auto sprite_render_system = std::make_unique<SpriteRendererSystem>(registry.get());
-        systems.push_back(std::move(sprite_render_system));
-
-
+        add_system<RenderSystem>(); //TODO make this work only shapes  and rename it
+        add_system<SpriteRendererSystem>();
+        add_system<RenderBackendSystem>();
     }
 
     APP::~APP() {
         CloseWindow();
     }
 
-    void APP::run() const {
-        scene->init();
+    template<typename T>
+    T *APP::add_system() {
+        static_assert(std::is_base_of_v<System, T>, "T must inherit from System");
+        auto system = std::make_unique<T>(registry.get());
+        T *ptr = system.get();
+        systems.push_back(std::move(system));
+        return ptr;
+    }
 
+    void APP::run() {
         while (!WindowShouldClose()) {
-
-
             BeginDrawing();
             ClearBackground(BLACK);
 
             BeginMode2D(*camera);
-            for (const auto &system : systems) {
+            for (const auto &system: systems) {
                 system->run(GetFrameTime());
             }
             EndMode2D();

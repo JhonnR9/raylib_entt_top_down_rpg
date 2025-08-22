@@ -1,59 +1,52 @@
-//
-// Created by jhone on 20/08/2025.
-//
-
 #ifndef RENDER_BACKEND_SYSTEM_H
 #define RENDER_BACKEND_SYSTEM_H
 
 #include "system.h"
 #include "engine/components/components.h"
+#include <unordered_map>
+#include <vector>
 
-class RenderBackendSystem final : public rpg::System {
-    template <class T>
-    struct IdHash {
-        std::size_t operator()(const T &v) const noexcept {
-            if constexpr (std::is_enum_v<T>) {
-                using U = std::underlying_type_t<T>;
-                return std::hash<U>{}(static_cast<U>(v));
-            } else {
-                return std::hash<T>{}(v);
-            }
-        }
-    };
-
+namespace rpg {
+    // --- DrawGroupKey ---
     struct DrawGroupKey {
-        rpg::TextureID texture_id{};
-        rpg::ShaderID  shader_id{};
+        unsigned int texture_id{};
+        Shader* shader{};
 
-        bool operator==(const DrawGroupKey &o) const noexcept {
-            return texture_id == o.texture_id &&
-                   shader_id  == o.shader_id;
+        bool operator==(const DrawGroupKey& other) const noexcept {
+            return texture_id == other.texture_id &&
+                   shader->id == other.shader->id;
         }
     };
 
-    struct DrawGroupKeyHash {
-        std::size_t operator()(const DrawGroupKey &k) const noexcept {
-            const auto h1 = IdHash<rpg::TextureID>{}(k.texture_id);
-            const auto h2 = IdHash<rpg::ShaderID>{}(k.shader_id);
-
-            // mix (FNV/boost-like)
-            std::size_t seed = h1;
-            seed ^= h2 + 0x9e3779b97f4a7c15ull + (seed << 6) + (seed >> 2);
-            return seed;
-        }
-    };
-
+    // --- DrawGroup ---
     struct DrawGroup {
-        rpg::TextureID texture_id{};
-        rpg::ShaderID  shader_id{};
-        rpg::ZOrder    z_order{};
-        std::vector<rpg::Vertex> vertices;
+        unsigned int texture_id{};
+        Shader* shader{};
+        std::vector<Vertex> vertices;
     };
 
-public:
-    explicit RenderBackendSystem(entt::registry *registry);
+} // namespace rpg
 
-    void run(float dt) override;
+// --- Specialization of std::hash for DrawGroupKey ---
+// NOTE: Must be in namespace std
+template<>
+struct std::hash<rpg::DrawGroupKey> {
+    std::size_t operator()(const rpg::DrawGroupKey& key) const noexcept {
+        return std::hash<unsigned int>()(key.texture_id) ^
+               (std::hash<unsigned int>()(key.shader->id) << 1);
+    }
 };
 
-#endif //RENDER_BACKEND_SYSTEM_H
+namespace rpg {
+
+    class RenderBackendSystem final : public rpg::System {
+
+    public:
+        explicit RenderBackendSystem(entt::registry* registry);
+
+        void run(float dt) override;
+    };
+
+} // namespace rpg
+
+#endif // RENDER_BACKEND_SYSTEM_H
